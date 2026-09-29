@@ -4,7 +4,8 @@
   "description": "Scout Group Dashboard",
   "main": "index.html",
   "scripts": {
-    "dev": "npx http-server -p 3000 -c-1"
+    "dev": "node local-server.cjs",
+    "start": "node local-server.cjs"
   },
   "dependencies": {},
   "devDependencies": {
