@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <script>
+    if (!location.pathname.endsWith('/') && !location.pathname.split('/').pop().includes('.')) {
+      location.replace(location.pathname + '/' + location.search + location.hash);
+    }
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="description" content="منصة استعراض معلومات أعضاء الكشاف وتنزيل السجلات الرسمية الفردية والشاملة بتنسيق Excel" />
+  <title>سجلات الأعضاء | Scout Records Portal</title>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" />
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚜️</text></svg>">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="records.css" />
+</head>
+<body>
+
+  <!-- =============== TOP NAVIGATION BAR =============== -->
+  <header class="top-navbar">
+    <div class="nav-container">
+      <a href="./" class="brand-section">
+        <img src="../logo.png" alt="Lebanese Scout Association" class="brand-logo" onerror="this.style.display='none'" />
+        <div class="brand-titles">
+          <h1>
+            <span>سجلات أعضاء الكشاف</span>
+            <span class="badge-portal-tag">بوابة السجلات</span>
+          </h1>
+          <p>جمعية الكشاف اللبناني — المفوضية العامة</p>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <div class="status-pill">
+          <span class="status-dot" id="connectionDot"></span>
+          <span id="connectionText">جاري الاتصال...</span>
+        </div>
+        <a href="../" class="btn btn-outline" style="font-size:12.5px; padding:7px 12px; text-decoration:none;">
+          <span>←</span>
+          <span>لوحة التحكم</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =============== MAIN WRAPPER =============== -->
+  <main class="main-wrapper">
+
+    <!-- Hero Summary Banner -->
+    <section class="hero-summary">
+      <div class="hero-text">
+        <h2>
+          <span>📋</span>
+          <span>قاعدة بيانات سجلات الأعضاء</span>
+        </h2>
+        <p>
+          استعراض شامل لمعلومات الكشافين، فئات الدم، أرقام التواصل مع أولياء الأمور، وتنزيل سجل الفرد الرسمي المعتمد (Excel) بضغطة زر واحدة.
+        </p>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat-card">
+          <div class="num" id="totalMembersCount">0</div>
+          <div class="label">إجمالي الأعضاء</div>
+        </div>
+        <div class="hero-stat-card">
+          <div class="num" id="totalCubsCount">0</div>
+          <div class="label">الأشبال</div>
+        </div>
+        <div class="hero-stat-card">
+          <div class="num" id="totalScoutsCount">0</div>
+          <div class="label">الكشافة والفتيات</div>
+        </div>
+        <div class="hero-stat-card">
+          <div class="num" id="totalRoversCount">0</div>
+          <div class="label">الجوالة والمتقدم</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls & Filters Card -->
+    <section class="controls-card">
+      <div class="controls-row-top">
+        <!-- Live Search Input -->
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input 
+            type="text" 
+            id="searchInput" 
+            class="search-input" 
+            placeholder="ابحث بالاسم، رقم الهاتف، أو ولي الأمر..." 
+            autocomplete="off" 
+          />
+          <button type="button" id="searchClearBtn" class="search-clear-btn" title="مسح البحث">✕</button>
+        </div>
+
+        <!-- Toolbar Batch Actions -->
+        <div class="toolbar-buttons">
+          <button type="button" class="btn btn-success" id="exportSheetBtn" title="تنزيل جدول السجلات بالكامل بتنسيق Excel">
+            <span>📊</span>
+            <span>تنزيل جدول السجلات (Excel)</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="exportZipBtn" title="تنزيل جميع سجلات الأفراد الرسمية مجمعة في ملف ZIP">
+            <span>📦</span>
+            <span>تحميل كل السجلات (ZIP)</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-icon-only" id="refreshBtn" title="تحديث البيانات">
+            <span>🔄</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters & View Options -->
+      <div class="controls-row-bottom">
+        <!-- Unit Pills -->
+        <div class="unit-pills-list" id="unitPillsList">
+          <button type="button" class="unit-pill active" data-unit="All">
+            <span>🌟</span>
+            <span>الجميع</span>
+            <span class="count">0</span>
+          </button>
+          <button type="button" class="unit-pill" data-unit="Cubs">
+            <span>🐺</span>
+            <span>الأشبال</span>
+            <span class="count">0</span>
+          </button>
+          <button type="button" class="unit-pill" data-unit="Boyscouts">
+            <span>⚜️</span>
+            <span>الكشافة (الفتيان)</span>
+            <span class="count">0</span>
+          </button>
+          <button type="button" class="unit-pill" data-unit="Girlscouts">
+            <span>🌸</span>
+            <span>المرشدات (الفتيات)</span>
+            <span class="count">0</span>
+          </button>
+          <button type="button" class="unit-pill" data-unit="Pioneers">
+            <span>🏕️</span>
+            <span>المتقدم</span>
+            <span class="count">0</span>
+          </button>
+          <button type="button" class="unit-pill" data-unit="Rovers">
+            <span>🧭</span>
+            <span>الجوالة</span>
+            <span class="count">0</span>
+          </button>
+          <button type="button" class="unit-pill" data-unit="Beavers">
+            <span>🦫</span>
+            <span>القنادس</span>
+            <span class="count">0</span>
+          </button>
+        </div>
+
+        <!-- Sort and View Mode -->
+        <div class="view-and-sort">
+          <select id="sortSelect" class="sort-select" aria-label="ترتيب النتائج">
+            <option value="name-asc">الاسم (أ - ي)</option>
+            <option value="name-desc">الاسم (ي - أ)</option>
+            <option value="unit">الفرقة الكشفية</option>
+            <option value="age-desc">العمر (الأكبر أولاً)</option>
+            <option value="age-asc">العمر (الأصغر أولاً)</option>
+            <option value="recent">الأحدث إضافة</option>
+          </select>
+
+          <div class="view-toggle">
+            <button type="button" id="btnGridView" class="view-toggle-btn active" title="عرض البطاقات">
+              <span>🪟</span>
+              <span>بطاقات</span>
+            </button>
+            <button type="button" id="btnTableView" class="view-toggle-btn" title="عرض الجدول">
+              <span>📋</span>
+              <span>جدول</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Info Bar -->
+    <div class="results-info-bar">
+      <div class="results-count" id="filteredResultsCount">
+        جاري تحميل السجلات...
+      </div>
+    </div>
+
+    <!-- =============== CARD GRID VIEW =============== -->
+    <div class="members-grid" id="membersGrid"></div>
+
+    <!-- =============== DATA TABLE VIEW =============== -->
+    <div class="table-container" id="tableContainer">
+      <div class="table-responsive">
+        <table class="members-table">
+          <thead>
+            <tr>
+              <th style="width: 40px;">#</th>
+              <th>الاسم الكامل</th>
+              <th>الفرقة</th>
+              <th>تاريخ الولادة / العمر</th>
+              <th>فئة الدم</th>
+              <th>هاتف الكشاف</th>
+              <th>ولي الأمر</th>
+              <th>الشارات</th>
+              <th style="width: 170px;">سجل الفرد (Excel)</th>
+            </tr>
+          </thead>
+          <tbody id="membersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- =============== EMPTY STATE =============== -->
+    <div class="empty-state" id="emptyState" style="display: none;">
+      <div class="empty-state-icon">🔍</div>
+      <h3>لم يتم العثور على أي كشاف</h3>
+      <p>لا توجد سجلات تطابق معايير البحث والفلترة المحددة. جرب تغيير كلمة البحث أو اختيار فرقة أخرى.</p>
+    </div>
+
+  </main>
+
+  <!-- =============== MEMBER DETAILS MODAL =============== -->
+  <div class="modal-backdrop" id="memberModal" role="dialog" aria-modal="true">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 class="modal-title" id="memberModalTitle">تفاصيل سجل الكشاف</h3>
+        <button type="button" class="modal-close-btn" id="modalCloseBtn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body" id="memberModalBody">
+        <!-- Content injected dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="window.RecordsApp.closeMemberDetails()">
+          إغلاق
+        </button>
+        <button type="button" class="btn btn-success" id="modalDownloadRecordBtn">
+          <span>📥</span>
+          <span>تنزيل سجل فرد (Excel)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============== TOAST NOTIFICATION CONTAINER =============== -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- =============== SCRIPTS =============== -->
+  <!-- Supabase JS Client v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- JSZip for modifying template & generating bulk zip -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- SheetJS for exporting full members Excel workbook -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- App Configuration & Template Files -->
+  <script src="../config.js"></script>
+  <script src="../wassim-template-base64.js"></script>
+  <script src="../logo-base64.js"></script>
+
+  <!-- Main Records Script -->
+  <script src="records.js"></script>
+
+</body>
+</html>

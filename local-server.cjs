@@ -35,7 +35,8 @@ if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end();
 const demo=url.pathname==='/preview';
 let relative=demo?(url.searchParams.has('mobile')?'mobile/index.html':'index.html'):decodeURIComponent(url.pathname).replace(/^\/+/, '');if(!relative)relative='index.html';
 let file=path.resolve(root,relative);if(!file.startsWith(root+path.sep)||relative.split(/[\\/]/).some(p=>p.startsWith('.'))){res.writeHead(403);return res.end();}
-if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');
+if(fs.existsSync(file)&&fs.statSync(file).isDirectory()){if(!url.pathname.endsWith('/')){res.writeHead(301,{'Location':url.pathname+'/'+(url.search||'')});return res.end();}file=path.join(file,'index.html');}
+if(!fs.existsSync(file)){const recordsFile=path.resolve(root,'Records',relative);if(fs.existsSync(recordsFile)&&recordsFile.startsWith(root+path.sep))file=recordsFile;}
 if(!allowed.has(path.extname(file))){res.writeHead(404);return res.end();}
 fs.readFile(file,(err,data)=>{if(err){res.writeHead(404);return res.end('Not found');}if(demo){let html=data.toString().replace(/<script src="[^"\n]*(?:supabase-js|config\.js)[^"\n]*"><\/script>/g,'');html=html.replace('<head>','<head><base href="'+(relative.startsWith('mobile/')?'/mobile/':'/')+'"><script>window.previewErrors=[];window.addEventListener("error",e=>previewErrors.push(e.message));</script>');data=html.replace('</body>',previewScript+'</body>');}res.writeHead(200,{'Content-Type':({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'})[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(data);});
-}).listen(port,'127.0.0.1',()=>console.log('Website: http://localhost:'+port+'\nSample preview: http://localhost:'+port+'/preview'));
+}).listen(port,'0.0.0.0',()=>console.log('Website: http://localhost:'+port+'\nSample preview: http://localhost:'+port+'/preview'));

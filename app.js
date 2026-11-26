@@ -3094,6 +3094,23 @@ function replaceRankDateCellsInSheetXml(sheetXml, mssRow) {
   return sheetXml;
 }
 
+function replaceCellInSheetXml(sheetXml, cellRef, value) {
+  const escapedVal = escapeXml(value);
+  const cellRegex = new RegExp(`(<c[^>]*r="${cellRef}"[^>]*>)([\\s\\S]*?)(<\\/c>)`, 'g');
+  if (!cellRegex.test(sheetXml)) return sheetXml;
+  return sheetXml.replace(cellRegex, (match, openTag, content, closeTag) => {
+    let newOpenTag = openTag;
+    if (newOpenTag.includes('t="')) {
+      newOpenTag = newOpenTag.replace(/t="[^"]*"/, 't="inlineStr"');
+    } else {
+      newOpenTag = newOpenTag.replace('<c ', '<c t="inlineStr" ');
+    }
+    let newContent = content.replace(/<v>[\s\S]*?<\/v>/g, '');
+    newContent += `<is><t>${escapedVal}</t></is>`;
+    return newOpenTag + newContent + closeTag;
+  });
+}
+
 /* ======================================================================
    XLSX Export Engine (JSZip 100% Original Design Preservation)
    ====================================================================== */
@@ -3161,8 +3178,12 @@ async function downloadMemberProfileXlsx(memberId) {
       return String(rawName || '').trim();
     }).filter(Boolean);
 
+    const joinYear = (mssRow && mssRow.join_year) ? String(mssRow.join_year).trim() : '';
+    const groupAssocStr = joinYear ? `${joinYear} - فوج صيدا الاول` : 'فوج صيدا الاول';
+
     sheetXml = replaceRankDateCellsInSheetXml(sheetXml, mssRow);
     sheetXml = replaceBadgeCellsInSheetXml(sheetXml, badgeNameList);
+    sheetXml = replaceCellInSheetXml(sheetXml, 'D26', groupAssocStr);
 
     zip.file('xl/sharedStrings.xml', sharedXml);
     zip.file('xl/worksheets/sheet1.xml', sheetXml);
@@ -3250,8 +3271,12 @@ async function downloadLeaderProfileXlsx(leaderId) {
       return String(rawName || '').trim();
     }).filter(Boolean);
 
+    const leaderJoinYear = l.joinDate ? l.joinDate.substring(0, 4).trim() : '';
+    const leaderGroupStr = leaderJoinYear ? `${leaderJoinYear} - فوج صيدا الاول` : 'فوج صيدا الاول';
+
     sheetXml = replaceRankDateCellsInSheetXml(sheetXml, mssRow);
     sheetXml = replaceBadgeCellsInSheetXml(sheetXml, badgeNameList);
+    sheetXml = replaceCellInSheetXml(sheetXml, 'D26', leaderGroupStr);
 
     zip.file('xl/sharedStrings.xml', sharedXml);
     zip.file('xl/worksheets/sheet1.xml', sheetXml);
