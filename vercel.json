@@ -1,0 +1,20 @@
+{
+  "redirects": [
+    {
+      "source": "/records",
+      "destination": "/Records/",
+      "permanent": true
+    },
+    {
+      "source": "/records/",
+      "destination": "/Records/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/records/:path*",
+      "destination": "/Records/:path*"
+    }
+  ]
+}
