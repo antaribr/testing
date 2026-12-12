@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sahra Quiz Night</title>
+<title>Sahra Quiz Night 18+</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -11,6 +11,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
 .wrap{padding-block:16px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));width:100%;max-width:1240px;margin-inline:auto}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:calc(10px + env(safe-area-inset-top,0px))}
 .logo{font:32px/1 "Lilita One",Nunito,sans-serif;color:var(--acc)}
+.logo::after{content:"18+";font-size:16px;background:var(--r);color:#fff;border-radius:8px;padding:3px 7px;margin-left:8px;vertical-align:middle}
 .pill{background:var(--card);border-radius:99px;padding:4px 14px;font-weight:700;white-space:nowrap}
 .sp{flex:1}
 h1{font:clamp(32px,4.6vw,54px)/1.1 "Lilita One",Nunito,sans-serif;margin:0;font-weight:400}
@@ -97,44 +98,41 @@ const WSU = (location.protocol === "https:" ? "wss://" : "ws://") + location.hos
 let JOIN_URL = "", CODE = "";
 try { CODE = sessionStorage.getItem("sahra_code") || ""; } catch (e) {}
 const QUIZ = [
- {t:"Which planet is closest to the Sun?",o:["Venus","Mercury","Mars","Earth"],c:1},
- {t:"How many continents are there?",o:["5","6","7","8"],c:2},
- {t:"What's the hardest natural substance?",o:["Gold","Iron","Diamond","Quartz"],c:2},
- {t:"Which country has the most pyramids?",o:["Egypt","Sudan","Mexico","Peru"],c:1},
- {t:"How many players per team are on a basketball court?",o:["4","5","6","7"],c:1},
- {t:"What's the capital of Canada?",o:["Toronto","Vancouver","Ottawa","Montreal"],c:2},
- {t:"Which gas do plants absorb from the air?",o:["Oxygen","Nitrogen","Carbon dioxide","Helium"],c:2},
- {t:"What's the smallest country in the world?",o:["Monaco","Vatican City","San Marino","Malta"],c:1},
- {t:"Who wrote Romeo and Juliet?",o:["Charles Dickens","William Shakespeare","Ernest Hemingway","Leo Tolstoy"],c:1},
- {t:"What's the largest desert in the world?",o:["Sahara","Arabian","Antarctica","Gobi"],c:2},
- {t:"How many minutes are in a day?",o:["1,140","1,240","1,440","2,440"],c:2},
- {t:"Which language has the most native speakers?",o:["English","Spanish","Mandarin Chinese","Hindi"],c:2},
- {t:"Who won the 2022 FIFA World Cup?",o:["France","Brazil","Argentina","Croatia"],c:2},
- {t:"Water boils at sea level at…",o:["90°C","100°C","110°C","120°C"],c:1},
- {t:"Which ocean lies between Africa and Australia?",o:["Atlantic","Indian","Pacific","Arctic"],c:1},
- {t:"What does WWW stand for?",o:["World Wide Web","Wide World Web","Web World Wide","World Web Wire"],c:0},
- {t:"How many bones does a shark have?",o:["0","50","150","300"],c:0},
- {t:"Which fruit has its seeds on the outside?",o:["Kiwi","Strawberry","Banana","Fig"],c:1},
- {t:"What's the main ingredient in guacamole?",o:["Avocado","Peas","Cucumber","Lime"],c:0},
- {t:"What's the longest bone in the human body?",o:["Femur","Tibia","Humerus","Spine"],c:0},
- {t:"Which company makes the PlayStation?",o:["Microsoft","Nintendo","Sony","Sega"],c:2},
- {t:"How many strings does a standard guitar have?",o:["4","5","6","7"],c:2},
- {t:"Which city is called the Big Apple?",o:["Los Angeles","Chicago","New York","Boston"],c:2},
- {t:"Which Lebanese city has the famous Sea Castle?",o:["Saida","Tyre","Byblos","Tripoli"],c:0},
- {t:"What's the tallest building in the world?",o:["Shanghai Tower","Burj Khalifa","One World Trade Center","Merdeka 118"],c:1},
- {t:"How many legs does a butterfly have?",o:["2","4","6","8"],c:2},
- {t:"Which is the only mammal that can truly fly?",o:["Flying squirrel","Bat","Sugar glider","Colugo"],c:1},
- {t:"How many hours are in a week?",o:["148","158","168","178"],c:2}
+ {t:"Which country drinks the most beer per person?",o:["Germany","Ireland","Czech Republic","Belgium"],c:2},
+ {t:"What turns arak cloudy white?",o:["Ice","Water","Lemon","Shaking it"],c:1},
+ {t:"Arak gets its flavour from…",o:["Mint","Anise","Cinnamon","Orange peel"],c:1},
+ {t:"What's the legal drinking age in the USA?",o:["18","19","20","21"],c:3},
+ {t:"In dating, what's \"ghosting\"?",o:["Dating two people at once","Disappearing without explanation","Stalking an ex online","Flirting with a friend's ex"],c:1},
+ {t:"Which hormone is called the \"love hormone\"?",o:["Adrenaline","Oxytocin","Insulin","Cortisol"],c:1},
+ {t:"Tinder launched in…",o:["2008","2010","2012","2015"],c:2},
+ {t:"The Kama Sutra was written in…",o:["China","Greece","India","Persia"],c:2},
+ {t:"What does DTR mean in dating?",o:["Down To Romance","Define The Relationship","Date Time Ready","Don't Text Rn"],c:1},
+ {t:"Real Champagne can only come from…",o:["Italy","Spain","France","Portugal"],c:2},
+ {t:"A \"situationship\" is…",o:["A relationship with no labels","A long-distance couple","A fake relationship for Instagram","Dating your coworker"],c:0},
+ {t:"Which famous seducer was from Venice?",o:["Don Juan","Romeo","Casanova","Valentino"],c:2},
+ {t:"Most standard vodka is about…",o:["20% alcohol","30% alcohol","40% alcohol","60% alcohol"],c:2},
+ {t:"\"Netflix and chill\" usually means…",o:["A quiet night watching series","An invitation to hook up","Sharing a Netflix password","Falling asleep on the couch"],c:1},
+ {t:"Having \"rizz\" means you…",o:["Are rich","Can flirt and charm","Are always late","Party too much"],c:1},
+ {t:"\"Breadcrumbing\" in dating means…",o:["Paying for every date","Sending flirty texts with no plans to commit","Cooking for your date","Moving way too fast"],c:1},
+ {t:"The \"walk of shame\" is…",o:["Leaving the gym early","Going home in last night's clothes","Getting rejected in public","Walking into the wrong party"],c:1},
+ {t:"Tequila is made from…",o:["Cactus","Corn","Agave","Sugar cane"],c:2},
+ {t:"A mojito is made with…",o:["Vodka","Gin","Rum","Tequila"],c:2},
+ {t:"Where is three kisses on the cheek a normal hello?",o:["USA","Japan","Lebanon","UK"],c:2},
+ {t:"\"Love bombing\" means…",o:["Showering someone with over-the-top affection","Breaking up by text","Sending a lot of hearts on Instagram","Proposing on the first date"],c:0},
+ {t:"A \"red flag\" in dating is…",o:["A sign they really like you","A warning sign about someone","A wink across the room","A first-date dress code"],c:1},
+ {t:"\"Soft launching\" a relationship means…",o:["Hinting at your partner online without showing their face","Dating very slowly","Breaking up gently","Meeting the parents"],c:0},
+ {t:"Which drink is a Bloody Mary based on?",o:["Rum","Whisky","Vodka","Gin"],c:2}
 ];
 const CH = [
- "First to bring something red back to the screen wins!",
- "10 push-ups, right now! First 3 to finish win",
- "Best animal impression wins. The group decides",
- "Freeze! Last one standing perfectly still wins",
- "First to find something with the number 7 on it",
- "Hum a song with no words. Whoever guesses it wins with you",
- "Country chain: each name a country starting with the last letter of the one before. Get stuck, you're out",
- "Impersonate someone in the room without saying who. First correct guess wins"
+ "Best pickup line wins. Say it to the group, the group votes",
+ "Show the group the last photo in your gallery. Bravest one wins",
+ "Read your last sent WhatsApp message out loud. Funniest wins",
+ "15 seconds of your best seductive dance. The group votes",
+ "Tell your worst date story. Best story wins",
+ "Two truths and a lie about your love life. Whoever fools the group wins",
+ "Hot seat: the group asks you one spicy question. Answer honestly to win",
+ "Show how you'd flirt with your crush, using the person on your left (no touching). Smoothest wins",
+ "Show your most recent search history. Most embarrassing wins"
 ];
 const COLS = ["#e5383b","#1f7aec","#f5b301","#ef5fa7","#3ddc84","#ff8a3d","#9b6bff","#22c3d6"];
 const SH = ['<path d="M12 3 22.5 20.5h-21z"/>','<path d="M12 1.5 22.5 12 12 22.5 1.5 12z"/>','<circle cx="12" cy="12" r="10"/>','<rect x="2.5" y="2.5" width="19" height="19" rx="2"/>'];
