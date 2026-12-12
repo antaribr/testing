@@ -1,0 +1,345 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سهرة الشلّة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a loud living-room game show
+   IDEA a TV quiz stage: big question card, four coloured shape buttons, a scoreboard
+   PICTURE host: giant QR ticket in the lobby, then the live question with timer ring; phone: four huge shape pads
+   COLOUR deep pine stage #12332b, warm cream ink, sun yellow accent, red/blue/yellow/pink answer pads
+   TYPE Lalezar display + Cairo text
+   LAYOUT laptop: QR left of player wall; question on top, 2x2 pads below. phone: stacked, pads fill the screen */
+:root{color-scheme:dark;--bg:#12332b;--bg2:#0c2620;--card:#1b4639;--ink:#fff8ec;--mute:#b9d3c8;--acc:#ffd23f;--r:#e5383b;--b:#1f7aec;--y:#f5b301;--p:#ef5fa7;--ok:#3ddc84}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Cairo,Tahoma,sans-serif;direction:rtl;overflow-x:clip}
+#app{min-height:100%;display:flex;flex-direction:column}
+.wrap{padding-block:16px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));width:100%;max-width:1240px;margin-inline:auto}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.logo{font:36px/1 Lalezar,Cairo,sans-serif;color:var(--acc);letter-spacing:0}
+.pill{background:var(--card);border-radius:99px;padding:4px 14px;font-weight:600;white-space:nowrap}
+.sp{flex:1}
+h1{font:clamp(34px,5vw,56px)/1.1 Lalezar,Cairo,sans-serif;margin:0}
+h2{font:clamp(26px,3.6vw,40px)/1.15 Lalezar,Cairo,sans-serif;margin:0}
+.btn{font:22px/1 Lalezar,Cairo,sans-serif;background:var(--acc);color:#2a1d00;border:0;border-radius:14px;padding:14px 26px;cursor:pointer;min-height:52px;box-shadow:0 5px 0 #b88f00}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b88f00}
+.btn:disabled{opacity:.45;cursor:default}
+.ghost{background:transparent;color:var(--ink);border:2px solid #3f6f60;box-shadow:none;font:600 15px Cairo,sans-serif;padding:8px 14px;min-height:40px}
+.ghost[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lobby{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start;margin-top:8px}
+.ticket{background:#fff;color:#12332b;border-radius:22px;padding:22px;text-align:center;box-shadow:0 10px 0 var(--bg2)}
+.ticket .qr{width:100%;aspect-ratio:1;display:grid;place-items:center}
+.ticket .qr img,.ticket .qr canvas{width:100%!important;height:auto!important}
+.ticket b{font:30px/1.1 Lalezar,Cairo,sans-serif;display:block;margin-bottom:6px}
+.ticket small{display:block;margin-top:10px;color:#3d5a51;overflow-wrap:anywhere}
+.noqr{padding:30px 10px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-block:16px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border-radius:99px;padding:6px 16px 6px 6px;font-weight:700;font-size:18px;animation:pop .35s ease-out}
+.chip i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font:20px/1 Lalezar,Cairo;color:#fff}
+.chip.off{opacity:.4}
+button.chip{border:2px solid transparent;color:var(--ink);cursor:pointer;font-family:Cairo}
+button.chip[aria-pressed=true]{border-color:var(--acc);background:#2d5a2a}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.empty{color:var(--mute);border:2px dashed #3f6f60;border-radius:16px;padding:28px;text-align:center;font-size:18px}
+.set{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:12px}
+.set span{color:var(--mute);margin-inline-end:4px}
+.qcard{background:var(--ink);color:#12332b;border-radius:22px;padding:clamp(18px,3vw,34px);text-align:center;margin-block:10px 16px;position:relative}
+.qcard h1{color:#12332b}
+.ring{width:78px;height:78px;flex:none}
+.ring circle{fill:none;stroke-width:9}
+.ring text{font:28px Lalezar,Cairo;fill:var(--ink);paint-order:normal}
+.pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pad{display:flex;align-items:center;gap:14px;border:0;border-radius:16px;padding:16px 18px;color:#fff;font:700 clamp(18px,2.4vw,26px)/1.3 Cairo,sans-serif;text-align:right;min-height:84px;position:relative;box-shadow:0 6px 0 rgba(0,0,0,.28)}
+.pad svg{width:38px;height:38px;flex:none;fill:#fff}
+.pad.y{color:#2a1d00}.pad.y svg{fill:#2a1d00}
+.pad .cnt{margin-inline-start:auto;font:28px Lalezar,Cairo}
+.pad.dim{opacity:.28}
+.pad.win{outline:5px solid #fff;outline-offset:3px}
+.c0{background:var(--r)}.c1{background:var(--b)}.c2{background:var(--y)}.c3{background:var(--p)}
+.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.board{display:grid;gap:8px;margin-top:14px}
+.br{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:8px 14px;font-weight:700;font-size:18px}
+.br .n{font:24px Lalezar,Cairo;color:var(--acc)}
+.br .s{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ch{background:var(--acc);color:#2a1d00;border-radius:22px;padding:clamp(20px,4vw,44px);text-align:center;margin-block:10px 16px}
+.ch .tag{font:22px Lalezar,Cairo;background:#2a1d00;color:var(--acc);display:inline-block;padding:4px 16px;border-radius:99px;margin-bottom:10px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;max-width:720px;margin:20px auto 10px}
+.pod{text-align:center}
+.pod .bar{border-radius:14px 14px 0 0;display:grid;place-items:center;font:48px Lalezar,Cairo;color:#2a1d00}
+.pod .nm{font:700 20px Cairo;margin-bottom:6px;overflow-wrap:anywhere}
+.pod .sc{color:var(--mute);font-variant-numeric:tabular-nums}
+.note{color:var(--mute);font-size:14px;margin-top:10px}
+/* player phone */
+.ph{flex:1;display:flex;flex-direction:column;gap:14px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+.big{font:clamp(40px,12vw,72px)/1.05 Lalezar,Cairo}
+input.nm{font:22px Cairo,sans-serif;width:100%;max-width:380px;padding:14px 16px;border-radius:14px;border:3px solid var(--acc);background:#fff;color:#12332b;text-align:center}
+.cols{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.cols button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.cols button[aria-pressed=true]{border-color:#fff;transform:scale(1.12)}
+.ppads{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:58vh}
+.ppads .pad{flex-direction:column;justify-content:center;text-align:center;font-size:18px;min-height:0}
+.ppads .pad svg{width:56px;height:56px}
+.res{width:100%;max-width:420px;border-radius:22px;padding:28px}
+.res.ok{background:var(--ok);color:#06281a}.res.no{background:var(--r)}
+.bar2{height:8px;border-radius:9px;background:var(--card);overflow:hidden;width:100%}
+.bar2 i{display:block;height:100%;background:var(--acc);transition:width .25s linear}
+@media(max-width:760px){.lobby{grid-template-columns:minmax(0,1fr)}.ticket{max-width:360px;margin-inline:auto;width:100%}.pads{grid-template-columns:minmax(0,1fr)}.pad{min-height:62px}}
+@media(prefers-reduced-motion:reduce){.chip{animation:none}.bar2 i{transition:none}}
+</style></head><body>
+
+<div id="app"><div class="wrap center"><div class="logo">سهرة الشلّة</div><p>جاري التحضير…</p></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const RCODE = new URLSearchParams(location.search).get("r");
+const WSU = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws";
+let JOIN_URL = "", CODE = "";
+try { CODE = sessionStorage.getItem("sahra_code") || ""; } catch (e) {}
+const QUIZ = [
+ {t:"شو عاصمة أستراليا؟",o:["سيدني","ملبورن","كانبرا","بيرث"],c:2},
+ {t:"كم رجل عند العنكبوت؟",o:["6","8","10","12"],c:1},
+ {t:"شو أطول نهر بلبنان؟",o:["العاصي","الليطاني","نهر إبراهيم","الأوّلي"],c:1},
+ {t:"شو أكبر كوكب بالمجموعة الشمسية؟",o:["زحل","الأرض","نبتون","المشتري"],c:3},
+ {t:"كم لاعب لكل فريق عالملعب بكرة القدم؟",o:["9","10","11","12"],c:2},
+ {t:"شو أعلى قمّة بلبنان؟",o:["القرنة السوداء","صنّين","الباروك","جبل الكنيسة"],c:0},
+ {t:"شو أسرع حيوان برّي؟",o:["الأسد","الحصان","الغزال","الفهد"],c:3},
+ {t:"كم دقيقة بـ 3 ساعات؟",o:["120","160","180","200"],c:2},
+ {t:"العنصر يلّي رمزه O هو…",o:["الذهب","الأكسجين","الأوزون","الحديد"],c:1},
+ {t:"قلعة صيدا البحرية بنوها…",o:["الصليبيين","العثمانيين","الرومان","المماليك"],c:0},
+ {t:"أي بلد فيه أكبر عدد سكان بالعالم اليوم؟",o:["الصين","الهند","أميركا","إندونيسيا"],c:1},
+ {t:"كم ضلع للمسدّس؟",o:["5","6","7","8"],c:1},
+ {t:"أزرق + أصفر = ؟",o:["بنفسجي","برتقالي","أخضر","بنّي"],c:2},
+ {t:"شو المكوّن الأساسي بالتبّولة؟",o:["بقدونس","خسّ","ملفوف","سبانخ"],c:0},
+ {t:"مين رسم الموناليزا؟",o:["ڤان غوخ","بيكاسو","مايكل أنجلو","ليوناردو دافنشي"],c:3},
+ {t:"كم قلب عند الأخطبوط؟",o:["1","2","3","4"],c:2},
+ {t:"شو أكبر محيط بالعالم؟",o:["الأطلسي","الهادئ","الهندي","المتجمّد الشمالي"],c:1},
+ {t:"شو عملة اليابان؟",o:["يوان","وون","ين","روبية"],c:2},
+ {t:"سنة كم استقلّ لبنان؟",o:["1920","1943","1946","1958"],c:1},
+ {t:"كم عظمة تقريباً بجسم الإنسان البالغ؟",o:["106","206","306","406"],c:1},
+ {t:"أي كوكب بيسمّوه الكوكب الأحمر؟",o:["المرّيخ","الزهرة","عطارد","زحل"],c:0},
+ {t:"كم يوم بالسنة الكبيسة؟",o:["364","365","366","367"],c:2},
+ {t:"شو أطول نهر بالعالم (حسب أغلب المراجع)؟",o:["الأمازون","النيل","المسيسيبي","اليانغتسي"],c:1},
+ {t:"أرزة لبنان موجودة عالعلم بلون…",o:["أحمر","أخضر","أبيض","ذهبي"],c:1}
+];
+const CH = [
+ "أوّل واحد بيجيب شي لونه أحمر وبيرجع لعند الشاشة!",
+ "10 ضغط هلّق! أوّل 3 بيخلصوا بياخدوا النقاط",
+ "قلّد صوت حيوان، والشلّة بتختار أحسن تقليد",
+ "وقفة تمثال! يلّي بيضلّ ثابت لآخر واحد بيربح",
+ "أوّل واحد بيلاقي شي مكتوب عليه رقم 7",
+ "دندن أوّل أغنية لبنانية بدون كلام، يلّي بيحزرها بيربح معك",
+ "سلسلة بلدان: كل واحد بيقول بلد بيبلّش بآخر حرف من يلّي قبله، يلّي بيعلق بيطلع",
+ "قلّد واحد من الشلّة بدون ما تقول مين، يلّي بيحزر بياخد نقاط"
+];
+const COLS = ["#e5383b","#1f7aec","#f5b301","#ef5fa7","#3ddc84","#ff8a3d","#9b6bff","#22c3d6"];
+const SH = ['<path d="M12 3 22.5 20.5h-21z"/>','<path d="M12 1.5 22.5 12 12 22.5 1.5 12z"/>','<circle cx="12" cy="12" r="10"/>','<rect x="2.5" y="2.5" width="19" height="19" rx="2"/>'];
+const shape = i => '<svg viewBox="0 0 24 24" aria-hidden="true">'+SH[i]+'</svg>';
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app = document.getElementById("app");
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+const fmt = n => Number(n || 0).toLocaleString("ar-LB");
+let room = null, mode = "player", hostKey = "";
+
+/* ---------------- HOST ---------------- */
+const H = {ph:"lobby", seq:[], i:-1, players:{}, ans:{}, qStart:0, lim:20, ep:1, count:12, ch:true};
+function ranked(){ return Object.entries(H.players).filter(([,p]) => p.n).map(([pid,p]) => ({pid, ...p})).sort((a,b) => b.s - a.s); }
+function payload(){
+  const it = H.seq[H.i], p = {ph:H.ph, i:H.i, n:H.seq.length, ep:H.ep};
+  if (it && ["q","rev","ch"].includes(H.ph)) { p.k = it.k; p.t = it.t;
+    if (it.k === "q") { p.o = it.o; p.lim = H.lim; if (H.ph === "q") p.left = Math.max(0, H.qStart + H.lim*1000 - Date.now()); if (H.ph === "rev") p.c = it.c; } }
+  const rk = ranked();
+  if (H.ph !== "lobby" && H.ph !== "q") { const r = {}; rk.forEach((x, ix) => r[x.pid] = [x.gain, x.s, ix + 1]); p.r = r; }
+  p.top = rk.slice(0, 5).map(x => [x.n, x.s]);
+  return p;
+}
+function send(){ if (room && mode === "host") room.emit("state", payload()).catch(() => {}); }
+function startGame(){
+  const qs = shuffle(QUIZ).slice(0, H.count).map(q => ({k:"q", ...q})), cs = shuffle(CH), seq = [];
+  qs.forEach((q, ix) => { seq.push(q); if (H.ch && ix % 3 === 2 && ix < qs.length - 1) seq.push({k:"ch", t:cs[(ix / 3 | 0) % cs.length]}); });
+  H.seq = seq; H.i = -1; H.ep = (H.ep % 9999) + 1;
+  for (const pid in H.players) { H.players[pid].s = 0; H.players[pid].gain = 0; H.players[pid].aw = false; }
+  next();
+}
+function next(){
+  H.i++; for (const pid in H.players) { H.players[pid].gain = 0; H.players[pid].aw = false; }
+  const it = H.seq[H.i];
+  if (!it) H.ph = "end";
+  else if (it.k === "q") { H.ph = "q"; H.ans = {}; H.qStart = Date.now(); }
+  else H.ph = "ch";
+  send(); renderHost();
+}
+function reveal(){
+  if (H.ph !== "q") return;
+  const it = H.seq[H.i]; H.ph = "rev";
+  for (const pid in H.ans) { const a = H.ans[pid], pl = H.players[pid]; if (!pl) continue;
+    if (a.c === it.c) { pl.gain = Math.max(500, Math.round(1000 * (1 - 0.5 * Math.min(1, a.t / (H.lim*1000))))); pl.s += pl.gain; } }
+  send(); renderHost();
+}
+function award(pid){ const pl = H.players[pid]; if (!pl || H.ph !== "ch") return; pl.aw = !pl.aw; const d = pl.aw ? 500 : -500; pl.gain += d; pl.s += d; send(); renderHost(); }
+function onPeersHost(ch){
+  const online = new Set();
+  for (const p of ch.peers) { const pr = p.presence || {};
+    if (typeof pr.pid !== "string" || typeof pr.n !== "string" || !pr.n.trim()) continue;
+    const pid = pr.pid.slice(0, 24); online.add(pid);
+    const pl = H.players[pid] || (H.players[pid] = {n:"", col:0, s:0, gain:0, aw:false});
+    pl.n = pr.n.trim().slice(0, 18); pl.col = Math.abs(pr.col | 0) % COLS.length;
+    const a = pr.ans;
+    if (H.ph === "q" && a && a.e === H.ep && a.i === H.i && !(pid in H.ans) && Number.isInteger(a.c) && a.c >= 0 && a.c < 4) H.ans[pid] = {c:a.c, t:Date.now() - H.qStart};
+  }
+  for (const pid in H.players) H.players[pid].on = online.has(pid);
+  if (ch.joined.length) send();
+  if (H.ph === "q") { const on = Object.keys(H.players).filter(k => H.players[k].on); if (on.length && on.every(k => k in H.ans)) return reveal(); }
+  renderHost();
+}
+const chip = (p, btn) => btn
+  ? '<button class="chip" data-aw="'+esc(p.pid)+'" aria-pressed="'+!!p.aw+'"><i style="background:'+COLS[p.col]+'">'+esc([...p.n][0])+'</i>'+esc(p.n)+(p.aw ? " +٥٠٠" : "")+'</button>'
+  : '<span class="chip'+(p.on ? "" : " off")+'"><i style="background:'+COLS[p.col]+'">'+esc([...p.n][0])+'</i>'+esc(p.n)+'</span>';
+const boardHTML = rk => '<div class="board">'+rk.map((x, ix) => '<div class="br"><span class="n">'+fmt(ix+1)+'</span><span>'+esc(x.n)+(x.gain ? ' <span style="color:var(--ok)">+'+fmt(x.gain)+'</span>' : '')+'</span><span class="s">'+fmt(x.s)+'</span></div>').join("")+'</div>';
+function ringSVG(frac, sec){ const C = 2*Math.PI*34; return '<svg class="ring" viewBox="0 0 78 78"><circle cx="39" cy="39" r="34" stroke="#2c5a4c"/><circle cx="39" cy="39" r="34" stroke="var(--acc)" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-frac))+'" transform="rotate(-90 39 39)" stroke-linecap="round"/><text x="39" y="49" text-anchor="middle">'+fmt(sec)+'</text></svg>'; }
+function topbar(extra){ return '<div class="wrap top"><span class="logo">سهرة الشلّة</span>'+(extra||"")+'<span class="sp"></span></div>'; }
+function renderHost(){
+  const key = H.ph + ":" + H.i, rk = ranked(), full = key !== hostKey; hostKey = key;
+  const it = H.seq[H.i], prog = H.seq.length ? '<span class="pill">'+fmt(H.i+1)+' / '+fmt(H.seq.length)+'</span>' : '';
+  if (H.ph === "lobby") {
+    if (full) {
+      app.innerHTML = topbar() + '<div class="wrap lobby"><div class="ticket"><b>امسح وفوت!</b><div class="qr" id="qr"></div><small>'+(CODE ? 'رمز الغرفة: <b style="display:inline;font-size:26px">'+esc(CODE)+'</b><br>'+esc(JOIN_URL) : "")+'</small></div>'
+      + '<div><h1>مين جاي يلعب؟ <span id="cnt"></span></h1><div id="pl"></div>'
+      + '<div class="set"><span>عدد الأسئلة</span>'+[8,12,16,20].map(n => '<button class="btn ghost" data-cnt="'+n+'" aria-pressed="'+(H.count===n)+'">'+fmt(n)+'</button>').join("")+'</div>'
+      + '<div class="set"><span>وقت السؤال</span>'+[10,20,30].map(n => '<button class="btn ghost" data-lim="'+n+'" aria-pressed="'+(H.lim===n)+'">'+fmt(n)+' ثانية</button>').join("")+'</div>'
+      + '<div class="set"><span>تحدّيات حركة</span><button class="btn ghost" data-chs aria-pressed="'+H.ch+'">'+(H.ch ? "مفعّلة" : "مطفيّة")+'</button></div>'
+      + '<div class="row" style="margin-top:18px"><button class="btn" id="go">يلّا نبلّش</button>'+(JOIN_URL ? '<a class="btn ghost" href="'+esc(JOIN_URL)+'" target="_blank" rel="noopener">جرّب كلاعب</a>' : '')+'</div>'
+      + '<p class="note">خلّي الكل يكونوا على إنترنت، وما في داعي لأي حساب.</p></div></div>';
+      const q = document.getElementById("qr");
+      if (JOIN_URL && window.QRCode) new QRCode(q, {text: JOIN_URL, width: 512, height: 512, colorDark: "#12332b", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M});
+      else q.innerHTML = '<div class="noqr">عم نفتح الغرفة…</div>';
+    }
+    const on = rk.filter(p => p.on);
+    document.getElementById("cnt").textContent = on.length ? "(" + fmt(on.length) + ")" : "";
+    document.getElementById("pl").innerHTML = on.length ? '<div class="chips">'+on.map(p => chip(p)).join("")+'</div>' : '<div class="empty">ناطرين الشباب يعملوا سكان…</div>';
+    document.getElementById("go").disabled = !on.length;
+    return;
+  }
+  if (H.ph === "q" || H.ph === "rev") {
+    const rev = H.ph === "rev", counts = [0,0,0,0]; for (const k in H.ans) counts[H.ans[k].c]++;
+    const on = rk.filter(p => p.on).length, answered = Object.keys(H.ans).length;
+    if (full) app.innerHTML = topbar(prog) + '<div class="wrap"><div class="row"><div id="tm"></div><div class="sp"></div><span class="pill" id="ac"></span>'
+      + (rev ? '<button class="btn" id="nx">التالي</button>' : '<button class="btn ghost" id="rv">كشف الجواب</button>')+'</div>'
+      + '<div class="qcard"><h1>'+esc(it.t)+'</h1></div><div class="pads">'+it.o.map((o, ix) => '<div class="pad c'+ix+(ix===2?" y":"")+(rev && ix !== it.c ? " dim" : "")+(rev && ix === it.c ? " win" : "")+'">'+shape(ix)+'<span>'+esc(o)+'</span>'+(rev ? '<span class="cnt">'+fmt(counts[ix])+'</span>' : '')+'</div>').join("")+'</div>'
+      + (rev ? '<h2 style="margin-top:22px">الترتيب</h2>' + boardHTML(rk.slice(0, 5)) : '') + '</div>';
+    document.getElementById("ac").textContent = fmt(answered) + " / " + fmt(on) + " جاوبوا";
+    tick(); return;
+  }
+  if (H.ph === "ch") {
+    if (full) app.innerHTML = topbar(prog) + '<div class="wrap"><div class="ch"><span class="tag">تحدّي حركة!</span><h1>'+esc(it.t)+'</h1></div>'
+      + '<div class="row"><h2>كبوس عالربحانين (+٥٠٠)</h2><div class="sp"></div><button class="btn" id="nx">التالي</button></div><div id="aw"></div></div>';
+    document.getElementById("aw").innerHTML = '<div class="chips">'+rk.filter(p => p.on || p.aw).map(p => chip(p, true)).join("")+'</div>';
+    return;
+  }
+  if (H.ph === "end") {
+    const t3 = [rk[1], rk[0], rk[2]], hs = [150, 210, 110], md = ["٢","١","٣"], bg = ["#c9d6df","var(--acc)","#e09a5a"];
+    app.innerHTML = topbar() + '<div class="wrap"><h1 style="text-align:center">'+(rk[0] ? "مبروك " + esc(rk[0].n) + "!" : "خلصت اللعبة")+'</h1><div class="podium">'
+      + t3.map((x, ix) => '<div class="pod">'+(x ? '<div class="nm">'+esc(x.n)+'</div><div class="sc">'+fmt(x.s)+'</div>' : '')+'<div class="bar" style="height:'+hs[ix]+'px;background:'+bg[ix]+';opacity:'+(x?1:.25)+'">'+md[ix]+'</div></div>').join("")
+      + '</div>' + boardHTML(rk.slice(3)) + '<div class="row" style="justify-content:center;margin-top:20px"><button class="btn" id="again">لعبة جديدة</button><button class="btn ghost" id="lob">رجوع للّوبي</button></div></div>';
+  }
+}
+function tick(){
+  if (mode !== "host" || H.ph !== "q" && H.ph !== "rev") return;
+  const tm = document.getElementById("tm"); if (!tm) return;
+  if (H.ph === "rev") { tm.innerHTML = ringSVG(0, 0); return; }
+  const left = Math.max(0, H.qStart + H.lim*1000 - Date.now());
+  tm.innerHTML = ringSVG(left / (H.lim*1000), Math.ceil(left / 1000));
+  if (left <= 0) reveal();
+}
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || mode !== "host") return;
+  if (b.id === "go" || b.id === "again") startGame();
+  else if (b.id === "nx") next();
+  else if (b.id === "rv") reveal();
+  else if (b.id === "lob") { H.ph = "lobby"; H.i = -1; H.seq = []; send(); renderHost(); }
+  else if (b.dataset.aw) award(b.dataset.aw);
+  else if (b.dataset.cnt) { H.count = +b.dataset.cnt; hostKey = ""; renderHost(); }
+  else if (b.dataset.lim) { H.lim = +b.dataset.lim; hostKey = ""; renderHost(); }
+  else if ("chs" in b.dataset) { H.ch = !H.ch; hostKey = ""; renderHost(); }
+});
+
+/* ---------------- PLAYER ---------------- */
+const P = {pid: ls("sahra_pid") || Math.random().toString(36).slice(2, 12), n: ls("sahra_name") || "", col: +(ls("sahra_col") || Math.floor(Math.random()*8)) % 8, joined:false, st:null, at:0, my:null};
+ls("sahra_pid", P.pid);
+function renderJoin(){
+  app.innerHTML = '<div class="wrap top"><span class="logo">سهرة الشلّة</span></div><div class="wrap ph"><form class="center" id="jf"><div class="big">شو اسمك؟</div>'
+    + '<input class="nm" id="nm" maxlength="18" autocomplete="off" placeholder="اكتب اسمك" value="'+esc(P.n)+'">'
+    + '<div class="cols">'+COLS.map((c, ix) => '<button type="button" data-col="'+ix+'" aria-label="لون '+(ix+1)+'" aria-pressed="'+(P.col===ix)+'" style="background:'+c+'"></button>').join("")+'</div>'
+    + '<button class="btn" type="submit" style="width:100%;max-width:380px">فوت عاللعبة</button>'
+    + (room ? '' : '<p class="note">ما قدرنا نوصل للعبة، جرّب تعمل سكان من جديد.</p>') + '</form></div>';
+  document.getElementById("jf").addEventListener("submit", e => { e.preventDefault(); const n = document.getElementById("nm").value.trim().slice(0, 18); if (!n) return document.getElementById("nm").focus();
+    P.n = n; ls("sahra_name", n); ls("sahra_col", String(P.col)); P.joined = true; if (room) room.presence({pid:P.pid, n, col:P.col}).catch(() => {}); renderPlayer(); });
+  app.querySelectorAll("[data-col]").forEach(b => b.addEventListener("click", () => { P.col = +b.dataset.col; app.querySelectorAll("[data-col]").forEach(x => x.setAttribute("aria-pressed", x === b)); }));
+}
+function me(){ return '<div class="wrap top"><span class="chip"><i style="background:'+COLS[P.col]+'">'+esc([...P.n][0])+'</i>'+esc(P.n)+'</span><span class="sp"></span>'+(P.st && P.st.r && P.st.r[P.pid] ? '<span class="pill">'+fmt(P.st.r[P.pid][1])+' نقطة</span>' : '')+'</div>'; }
+function renderPlayer(){
+  if (!P.joined) return;
+  const s = P.st, mine = s && s.r ? s.r[P.pid] : null, answered = P.my && s && P.my.ep === s.ep && P.my.i === s.i;
+  let body;
+  if (!s || s.ph === "lobby") body = '<div class="center"><div class="big">إنت جوّا!</div><p>شوف اسمك عالشاشة الكبيرة… ناطرين يبلّش اللعب</p></div>';
+  else if (s.ph === "q" && !answered) body = '<p style="text-align:center;margin:0;font-weight:700">'+esc(s.t)+'</p><div class="bar2"><i id="pb"></i></div><div class="ppads">'+(s.o || []).map((o, ix) => '<button class="pad c'+ix+(ix===2?" y":"")+'" data-a="'+ix+'">'+shape(ix)+'<span>'+esc(o)+'</span></button>').join("")+'</div>';
+  else if (s.ph === "q") body = '<div class="center"><div class="pad c'+P.my.c+(P.my.c===2?" y":"")+'" style="width:120px;height:120px;justify-content:center">'+shape(P.my.c)+'</div><div class="big">وصل جوابك!</div><p>ناطرين الباقيين…</p></div>';
+  else if (s.ph === "rev") { const ok = answered && P.my.c === s.c;
+    body = '<div class="center"><div class="res '+(ok ? "ok" : "no")+'"><div class="big">'+(ok ? "صح!" : answered ? "غلط!" : "ما لحقت!")+'</div><p style="font-size:22px;margin:6px 0 0">'+(ok && mine ? "+" + fmt(mine[0]) : "+٠")+'</p></div>'
+      + (mine ? '<p style="font-size:20px">ترتيبك: <b>'+fmt(mine[2])+'</b> · المجموع <b>'+fmt(mine[1])+'</b></p>' : '') + '</div>'; }
+  else if (s.ph === "ch") body = '<div class="center"><div class="ch" style="width:100%"><span class="tag">تحدّي حركة!</span><h2>'+esc(s.t)+'</h2></div><p>اطّلع عالشاشة الكبيرة، المضيف بيعطي النقاط</p>'+(mine && mine[0] > 0 ? '<div class="res ok"><div class="big">+'+fmt(mine[0])+'</div></div>' : '')+'</div>';
+  else body = '<div class="center"><div class="big">'+(mine ? (mine[2] === 1 ? "إنت البطل!" : "طلعت رقم " + fmt(mine[2])) : "خلصت اللعبة")+'</div>'+(mine ? '<p style="font-size:22px">'+fmt(mine[1])+' نقطة</p>' : '')+'</div>';
+  app.innerHTML = me() + '<div class="wrap ph">' + body + '</div>';
+  ptick();
+}
+function ptick(){ const pb = document.getElementById("pb"), s = P.st; if (!pb || !s || s.ph !== "q") return; const left = Math.max(0, (s.left || 0) - (Date.now() - P.at)); pb.style.width = (100 * left / ((s.lim || 20) * 1000)) + "%"; }
+app.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if (!b || mode !== "player" || !P.st || P.st.ph !== "q") return;
+  const c = +b.dataset.a, s = P.st; P.my = {ep:s.ep, i:s.i, c};
+  if (room) room.presence({ans:{e:s.ep, i:s.i, c}}).catch(() => {});
+  renderPlayer();
+});
+
+/* ---------------- BOOT ---------------- */
+function setConn(ok){ let el = document.getElementById("conn"); if (!el) { el = document.createElement("div"); el.id = "conn"; el.textContent = "عم نعيد الاتصال…"; el.style.cssText = "position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#e5383b;color:#fff;padding:8px 18px;border-radius:99px;font-weight:700;z-index:9"; document.body.appendChild(el); } el.hidden = ok; }
+function showNope(){ app.innerHTML = '<div class="wrap top"><span class="logo">سهرة الشلّة</span></div><div class="wrap ph"><div class="center"><div class="big">الغرفة مش موجودة</div><p>اطلب من المضيف يفتح اللعبة، وبعدين اعمل سكان للـ QR من جديد.</p></div></div>'; }
+function makeRoom(isHost){
+  const L = {state:[], peers:[]}, my = {}; let pres = {}, ws = null, open = false, gone = false, seen = false;
+  const fire = j => { const peers = Object.values(pres).map(d => ({presence:d})); L.peers.forEach(f => f({peers, joined: j ? [1] : []})); };
+  function connect(){
+    ws = new WebSocket(WSU + (isHost ? "?host=1" + (CODE ? "&code=" + encodeURIComponent(CODE) : "") : "?r=" + encodeURIComponent(RCODE)));
+    ws.onopen = () => { open = true; seen = true; setConn(true); if (!isHost && Object.keys(my).length) ws.send(JSON.stringify({t:"p", d:my})); };
+    ws.onmessage = e => { let o; try { o = JSON.parse(e.data); } catch (x) { return; }
+      if (o.t === "room") { pres = {}; CODE = String(o.code); try { sessionStorage.setItem("sahra_code", CODE); } catch (x) {} JOIN_URL = location.origin + "/?r=" + CODE; fire(false); if (H.ph === "lobby") { hostKey = ""; renderHost(); } send(); }
+      else if (o.t === "p" && o.d && typeof o.d === "object") { const j = !pres[o.cid]; pres[o.cid] = o.d; fire(j); }
+      else if (o.t === "leave") { delete pres[o.cid]; fire(false); }
+      else if (o.t === "state") L.state.forEach(f => f({data:o.d}));
+      else if (o.t === "nope") { gone = true; setConn(true); showNope(); } };
+    ws.onclose = () => { open = false; if (gone) return; if (seen) setConn(false); setTimeout(connect, 1500); };
+  }
+  connect(); setInterval(() => { if (open) ws.send('{"t":"ping"}'); }, 25000);
+  return {
+    emit: (t, d) => { if (open) ws.send(JSON.stringify({t:"state", d})); return Promise.resolve(); },
+    presence: p => { Object.assign(my, p); if (open) ws.send(JSON.stringify({t:"p", d:my})); return Promise.resolve(); },
+    on: (t, f) => { L.state.push(f); }, onPeers: f => { L.peers.push(f); }
+  };
+}
+function start(){
+  mode = RCODE ? "player" : "host";
+  room = window.WebSocket ? makeRoom(mode === "host") : null;
+  if (mode === "host") {
+    if (room) { room.onPeers(onPeersHost, () => {}); setInterval(send, 3000); }
+    setInterval(tick, 250); hostKey = ""; renderHost();
+  } else {
+    if (room) room.on("state", m => { const d = m.data; if (!d || typeof d !== "object" || typeof d.ph !== "string") return; const prev = P.st; P.st = d; P.at = Date.now();
+      if (prev && prev.ph === d.ph && prev.i === d.i && prev.ep === d.ep && d.ph === "q") return ptick(); renderPlayer(); }, () => {});
+    setInterval(ptick, 250);
+    P.joined = false; renderJoin();
+  }
+}
+start();
+}
+</script>
+</body></html>
